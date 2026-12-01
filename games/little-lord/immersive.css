@@ -25,3 +25,27 @@ body.immersive{background:#152d29}.immersive #game{height:100dvh;overflow:hidden
 .immersive #rpg-map .control-buttons{flex-wrap:wrap;justify-content:center;margin:0}
 .immersive #rpg-map .control-buttons button{min-width:48px;min-height:48px}
 .immersive #rpg-map .control-buttons output{font-size:14px}
+
+/* Move the entire HUD stack together when the browser reports a top inset. */
+.immersive {
+  --hud-top-inset: env(safe-area-inset-top, 0px);
+  --hud-bottom-inset: env(safe-area-inset-bottom, 0px);
+}
+.immersive .topbar,.immersive .rpg-tools {top:calc(12px + var(--hud-top-inset))}
+.immersive .world-top {top:calc(70px + var(--hud-top-inset));right:max(16px,env(safe-area-inset-right))}
+.immersive .rpg-quest {top:calc(92px + var(--hud-top-inset));left:max(16px,env(safe-area-inset-left))}
+@media(max-height:550px) and (orientation:landscape){
+  .immersive .world-top {top:calc(68px + var(--hud-top-inset))}
+  .immersive .rpg-quest {top:calc(82px + var(--hud-top-inset))}
+  .immersive .rpg-quest[open] {
+    max-height:max(44px,calc(100dvh - 206px - var(--hud-top-inset) - max(0px,var(--hud-bottom-inset) - 12px)));
+  }
+  .immersive .rpg-pad {bottom:max(12px,var(--hud-bottom-inset))}
+  .immersive .rpg-interact {bottom:max(18px,var(--hud-bottom-inset))}
+}
+@media(orientation:portrait){
+  .immersive .rpg-rotate {padding-top:calc(7px + var(--hud-top-inset))}
+  .immersive .topbar,.immersive .rpg-tools {top:calc(42px + var(--hud-top-inset))}
+  .immersive .world-top {top:calc(100px + var(--hud-top-inset));right:max(8px,env(safe-area-inset-right))}
+  .immersive .rpg-quest {top:calc(110px + var(--hud-top-inset))}
+}
