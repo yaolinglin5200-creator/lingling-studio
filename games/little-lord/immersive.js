@@ -13,7 +13,7 @@
   map.append(make('h3','','地圖視角'),make('p','','調整縮放後按「回村莊」查看；「找到我」會直接回到小領主的位置。'),viewControls);
   $('center').addEventListener('click',()=>map.close());
   map.addEventListener('click',e=>{if(e.target.closest('.place-button'))map.close();});
-  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.6 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
+  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.7 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
   const shop=panel('rpg-shop','曜靈的小商店');const shopLayout=make('div','rpg-shop-layout'),portrait=make('aside','rpg-shop-portrait');portrait.innerHTML='<div class="sprite" style="--actor:2" aria-hidden="true"></div><h3>曜靈</h3><p>歡迎光臨！先照清單把物品放進籃子，再一起核對剩下的金幣。</p>';
   const card=document.querySelector('.shop-card:not(.supplies-card)');card.open=true;card.querySelector('summary').hidden=true;shopLayout.append(portrait,card);shop.append(shopLayout);
   const shopReturn=make('button','primary rpg-shop-return','採買先到這裡，回村莊 →');shopReturn.addEventListener('click',()=>shop.close());shop.append(shopReturn);
@@ -25,6 +25,73 @@
   const flightLaunch=make('button','primary','出發飛行補給 →');flightLaunch.id='flight-launch';flightLaunch.type='button';
   flightLaunch.addEventListener('click',()=>{document.dispatchEvent(new Event('ll:stop'));arcade.close();bridge.open();});
   arcade.append(make('h3','','曜靈飛行補給'),make('p','','兩分鐘從山腳飛到雲頂，收箱避雲、碰雲不扣貨，可暫停續玩。'),flightLaunch);
+  const trail=panel('rpg-trail','出城巡查 · 混合複習');
+  const depart=make('button','primary','出城巡查 →');
+  depart.type='button';
+  map.append(depart);
+  const stage=make('section','shop-card');
+  trail.append(stage);
+  const pick=items=>items[Math.floor(Math.random()*items.length)];
+  function startTrail(){
+    const order=pick(LLShopMath.orders);
+    const mission=pick(LLSupplies.missions);
+    const plan=pick(LLSquad.challenges);
+    const team=pick(LLSquad.solutions(plan));
+    const {total}=LLSupplies.needs(mission);
+    const bill=LLShopMath.tally(order,order.items.map(item=>item.need));
+    const stops=[
+      ['城門採買',`預算 ${order.budget} 枚金幣。買${order.items.map(i=>`${i.need}份${i.name}（每份${i.price}枚）`).join('、')}，還剩幾枚？`,bill.left,'先算每樣的花費，加起來，再從預算扣掉。'],
+      ['溪邊補給',`${mission.swords} 名劍兵每人每天吃 4 份，${mission.bows} 名弓兵每人每天吃 2 份。走 ${mission.days} 天共要幾份？`,total,'先算全隊一天吃幾份，再乘上天數。'],
+      ['山口會合',`護送隊有 ${plan.people} 人，其中 ${team.swords} 人是劍兵，其餘是弓兵。弓兵有幾人？`,team.bows,'總人數減去劍兵人數。']
+    ];
+    function show(index){
+      stage.replaceChildren();
+      if(index===stops.length){
+        stage.append(make('h3','','巡查完成'),make('p','','三站的物資都清點好了，補給車可以跟你一起回村。'));
+        const back=make('button','primary','帶補給車回村');
+        back.type='button';
+        back.onclick=()=>trail.close();
+        stage.append(back);
+        back.focus();
+        return;
+      }
+      const [name,question,answer,hint]=stops[index];
+      const title=make('h3','',`第 ${index+1} 站／${stops.length} · ${name}`);
+      title.tabIndex=-1;
+      const form=make('form','');
+      const label=make('label','',question);
+      const input=make('input','');
+      input.inputMode='numeric';
+      input.autocomplete='off';
+      input.enterKeyHint='done';
+      label.append(input);
+      const check=make('button','primary','核對答案');
+      check.type='submit';
+      const status=make('p','work-feedback');
+      status.setAttribute('role','status');
+      form.append(label,check,status);
+      form.onsubmit=e=>{
+        e.preventDefault();
+        const value=input.value.trim();
+        if(!/^\d+$/.test(value)||Number(value)!==answer){
+          status.textContent=hint+' 可以再試一次。';
+          return;
+        }
+        input.disabled=true;
+        check.type='button';
+        check.textContent=index===stops.length-1?'查看巡查結果':'前往下一站';
+        status.textContent='算對了！';
+        check.onclick=()=>show(index+1);
+        check.focus();
+      };
+      stage.append(title,form);
+      title.focus();
+    }
+    map.close();
+    trail.showModal();
+    show(0);
+  }
+  depart.addEventListener('click',startTrail);
   journal.hidden=true;
   const bar=make('nav','rpg-tools');bar.setAttribute('aria-label','遊戲工具');
   for(const [title,d] of [['地圖',map],['補給',supply],['小遊戲',arcade],['選單',menu]]){const b=make('button','',title);b.type='button';b.addEventListener('click',()=>{document.dispatchEvent(new Event('ll:stop'));d.showModal();});bar.append(b);}game.append(bar);
