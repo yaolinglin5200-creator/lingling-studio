@@ -13,7 +13,7 @@
   map.append(make('h3','','地圖視角'),make('p','','調整縮放後按「回村莊」查看；「找到我」會直接回到小領主的位置。'),viewControls);
   $('center').addEventListener('click',()=>map.close());
   map.addEventListener('click',e=>{if(e.target.closest('.place-button'))map.close();});
-  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.8 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
+  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.9 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
   const shop=panel('rpg-shop','曜靈的小商店');const shopLayout=make('div','rpg-shop-layout'),portrait=make('aside','rpg-shop-portrait');portrait.innerHTML='<div class="sprite" style="--actor:2" aria-hidden="true"></div><h3>曜靈</h3><p>歡迎光臨！先照清單把物品放進籃子，再一起核對剩下的金幣。</p>';
   const card=document.querySelector('.shop-card:not(.supplies-card)');card.open=true;card.querySelector('summary').hidden=true;shopLayout.append(portrait,card);shop.append(shopLayout);
   const shopReturn=make('button','primary rpg-shop-return','採買先到這裡，回村莊 →');shopReturn.addEventListener('click',()=>shop.close());shop.append(shopReturn);
@@ -29,8 +29,26 @@
   const depart=make('button','primary','出城巡查 →');
   depart.type='button';
   map.append(depart);
-  const stage=make('section','shop-card');
-  trail.append(stage);
+  const wall=panel('rpg-wall','城牆工坊 · 三角支架');
+  const repair=make('button','primary','城牆角度 →');
+  repair.type='button';
+  repair.id='wall-launch';
+  map.append(repair);
+  const braces=[[45,65],[90,35],[25,40]];
+  repair.addEventListener('click',()=>{
+    const tasks=braces.map(([a,b],index)=>[
+      ['東牆支架','城門支架','西牆支架'][index],
+      `三角支架的兩個內角分別是 ${a}° 和 ${b}°。第三個內角是幾度？`,
+      180-a-b,
+      `三個內角合起來是 180°。先算 ${a} ＋ ${b}，再用 180 減掉這個和。`
+    ]);
+    startRoute(wall,tasks,{
+      title:'支架圖紙完成',
+      detail:'三面城牆的支架角度都核對好了，可以把圖紙帶回村。',
+      back:'帶圖紙回村',
+      result:'查看工坊結果'
+    });
+  });
   const pick=items=>items[Math.floor(Math.random()*items.length)];
   function startTrail(){
     const order=pick(LLShopMath.orders);
@@ -45,13 +63,24 @@
       ['溪邊補給',`${mission.swords} 名劍兵每人每天吃 4 份，${mission.bows} 名弓兵每人每天吃 2 份。走 ${mission.days} 天共要幾份？`,total,`先算一天：${mission.swords} × 4 ＋ ${mission.bows} × 2。再把一天的份數乘以 ${mission.days}。`],
       ['山口會合',`護送隊有 ${plan.people} 人，其中 ${team.swords} 人是劍兵，其餘是弓兵。弓兵有幾人？`,team.bows,`用全隊 ${plan.people} 人減掉 ${team.swords} 名劍兵：${plan.people} − ${team.swords}。`]
     ];
+    startRoute(trail,stops,{
+      title:'巡查完成',
+      detail:'三站的物資都清點好了，補給車可以跟你一起回村。',
+      back:'帶補給車回村',
+      result:'查看巡查結果'
+    });
+  }
+  function startRoute(dialog,stops,result){
+    const stage=make('section','shop-card');
+    dialog.querySelector('section')?.remove();
+    dialog.append(stage);
     function show(index){
       stage.replaceChildren();
       if(index===stops.length){
-        stage.append(make('h3','','巡查完成'),make('p','','三站的物資都清點好了，補給車可以跟你一起回村。'));
-        const back=make('button','primary','帶補給車回村');
+        stage.append(make('h3','',result.title),make('p','',result.detail));
+        const back=make('button','primary',result.back);
         back.type='button';
-        back.onclick=()=>trail.close();
+        back.onclick=()=>dialog.close();
         stage.append(back);
         back.focus();
         return;
@@ -85,7 +114,7 @@
         }
         input.disabled=true;
         check.type='button';
-        check.textContent=index===stops.length-1?'查看巡查結果':'前往下一站';
+        check.textContent=index===stops.length-1?result.result:'前往下一站';
         status.textContent='算對了！';
         check.onclick=()=>show(index+1);
         check.focus();
@@ -94,7 +123,7 @@
       title.focus();
     }
     map.close();
-    trail.showModal();
+    dialog.showModal();
     show(0);
   }
   depart.addEventListener('click',startTrail);
