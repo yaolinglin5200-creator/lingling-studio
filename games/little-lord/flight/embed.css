@@ -14,3 +14,40 @@ body.embedded #notice { margin: 0; min-height: 24px; font-size: 16px; }
 body.embedded #overlay { overflow: auto; }
 body.embedded #overlay h2 { font-size: 20px; }
 body.embedded #overlay p { font-size: 16px; margin: 4px 0; }
+
+/* The village header already consumes part of a landscape phone's height. */
+@media (orientation: landscape) and (max-height: 340px) and (min-width: 480px) {
+  body.embedded main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 10px;
+  }
+  body.embedded header { grid-column: 1 / -1; }
+  body.embedded .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 48px);
+    align-content: center;
+    align-self: stretch;
+    gap: 4px;
+  }
+  body.embedded .controls button { min-width: 48px; padding: 0; }
+  body.embedded [data-key="ArrowUp"] { grid-area: 1 / 2; }
+  body.embedded [data-key="ArrowLeft"] { grid-area: 2 / 1; }
+  body.embedded [data-key="ArrowDown"] { grid-area: 2 / 2; }
+  body.embedded [data-key="ArrowRight"] { grid-area: 2 / 3; }
+  body.embedded #notice { grid-column: 1 / -1; }
+  body.embedded #overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+  }
+  body.embedded #overlay[hidden] { display: none; }
+  body.embedded #overlay h2 { margin-block-start: auto; }
+  body.embedded #overlay a { margin-block-end: auto; }
+  body.embedded #overlay > * { flex: none; }
+  body.embedded #overlay p { margin: 0; font-size: 14px; line-height: 1.35; }
+  body.embedded #overlay button, body.embedded #overlay a { min-height: 44px; padding-block: 5px; }
+}
