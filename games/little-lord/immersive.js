@@ -13,7 +13,7 @@
   map.append(make('h3','','地圖視角'),make('p','','調整縮放後按「回村莊」查看；「找到我」會直接回到小領主的位置。'),viewControls);
   $('center').addEventListener('click',()=>map.close());
   map.addEventListener('click',e=>{if(e.target.closest('.place-button'))map.close();});
-  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.10 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
+  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.11 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
   const shop=panel('rpg-shop','曜靈的小商店');const shopLayout=make('div','rpg-shop-layout'),portrait=make('aside','rpg-shop-portrait');portrait.innerHTML='<div class="sprite" style="--actor:2" aria-hidden="true"></div><h3>曜靈</h3><p>歡迎光臨！先照清單把物品放進籃子，再一起核對剩下的金幣。</p>';
   const card=document.querySelector('.shop-card:not(.supplies-card)');card.open=true;card.querySelector('summary').hidden=true;shopLayout.append(portrait,card);shop.append(shopLayout);
   const shopReturn=make('button','primary rpg-shop-return','採買先到這裡，回村莊 →');shopReturn.addEventListener('click',()=>shop.close());shop.append(shopReturn);
@@ -47,6 +47,23 @@
       detail:'三面城牆的支架角度都核對好了，可以把圖紙帶回村。',
       back:'帶圖紙回村',
       result:'查看工坊結果'
+    });
+  });
+  const packing=panel('rpg-packing','村莊物資站 · 因數與倍數');
+  const packingLaunch=make('button','primary','物資分裝 →');
+  packingLaunch.type='button';
+  packingLaunch.id='packing-launch';
+  map.append(packingLaunch);
+  packingLaunch.addEventListener('click',()=>{
+    startRoute(packing,[
+      ['麵包裝袋','24 個麵包，每袋裝 6 個。全部裝完可以裝滿幾袋？',4,'找一個數，乘以 6 剛好等於 24。能整除 24 的 6 是 24 的因數。'],
+      ['分裝補給','有 18 顆蘋果和 24 個麵包，要全部分裝。每袋的蘋果一樣多、麵包也一樣多，每袋都有兩種食物。最多能分成幾袋？',6,'列出 18 和 24 的因數，圈出兩邊都有的數，再挑最大的。'],
+      ['車隊會合','兩輛車今天一起到站。甲車每 4 天到一次，乙車每 6 天到一次。最快再過幾天會一起到站？',12,'從 4 開始每次加 4，從 6 開始每次加 6，找兩邊第一次相同的正整數。']
+    ],{
+      title:'物資準備完成',
+      detail:'食物分好了，也知道哪天兩輛車會再一起到站。',
+      back:'帶物資清單回村',
+      result:'查看分裝結果'
     });
   });
   const pick=items=>items[Math.floor(Math.random()*items.length)];
