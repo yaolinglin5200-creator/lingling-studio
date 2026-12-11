@@ -38,6 +38,11 @@
   document.querySelectorAll('[data-key]').forEach(b=>{
     for(const type of ['contextmenu','selectstart'])b.addEventListener(type,e=>e.preventDefault());
     b.addEventListener('pointerdown',e=>{if(run.snapshot().mode!=='playing'||!e.isPrimary&&e.pointerType==='mouse')return;e.preventDefault();pointers.set(e.pointerId,b.dataset.key);b.setPointerCapture(e.pointerId);});
+    b.addEventListener('pointermove',e=>{
+      if(!pointers.has(e.pointerId))return;
+      const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.controls button[data-key]');
+      pointers.set(e.pointerId,target?.dataset.key);
+    });
     for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,e=>pointers.delete(e.pointerId));
   });
   document.addEventListener('keydown',e=>{const key=aliases[e.key]||e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)||run.snapshot().mode!=='playing'||e.target.closest('a,button,input,textarea'))return;e.preventDefault();keyboard.add(key);});
