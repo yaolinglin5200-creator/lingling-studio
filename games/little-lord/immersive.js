@@ -13,7 +13,7 @@
   map.append(make('h3','','地圖視角'),make('p','','調整縮放後按「回村莊」查看；「找到我」會直接回到小領主的位置。'),viewControls);
   $('center').addEventListener('click',()=>map.close());
   map.addEventListener('click',e=>{if(e.target.closest('.place-button'))map.close();});
-  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.12 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
+  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.13 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
   const shop=panel('rpg-shop','曜靈的小商店');const shopLayout=make('div','rpg-shop-layout'),portrait=make('aside','rpg-shop-portrait');portrait.innerHTML='<div class="sprite" style="--actor:2" aria-hidden="true"></div><h3>曜靈</h3><p>歡迎光臨！先照清單把物品放進籃子，再一起核對剩下的金幣。</p>';
   const card=document.querySelector('.shop-card:not(.supplies-card)');card.open=true;card.querySelector('summary').hidden=true;shopLayout.append(portrait,card);shop.append(shopLayout);
   const shopReturn=make('button','primary rpg-shop-return','採買先到這裡，回村莊 →');shopReturn.addEventListener('click',()=>shop.close());shop.append(shopReturn);
@@ -57,7 +57,13 @@
   packingLaunch.addEventListener('click',()=>{
     startRoute(packing,[
       ['麵包裝袋','24 個麵包，每袋裝 6 個。全部裝完可以裝滿幾袋？',4,'找一個數，乘以 6 剛好等於 24。能整除 24 的 6 是 24 的因數。'],
-      ['分裝補給','有 18 顆蘋果和 24 個麵包，要全部分裝。每袋的蘋果一樣多、麵包也一樣多，每袋都有兩種食物。最多能分成幾袋？',6,'列出 18 和 24 的因數，圈出兩邊都有的數，再挑最大的。'],
+      ['分裝補給','有 18 顆蘋果和 24 個麵包，要全部分裝。每袋的蘋果一樣多、麵包也一樣多，每袋都有兩種食物。最多能分成幾袋？',6,bags=>{
+        if(bags===0)return '先從 1 袋開始想。袋數要能同時整除 18 和 24。';
+        if(bags>18)return '每袋至少要有 1 顆蘋果。只有 18 顆蘋果，可以先把袋數縮小。';
+        const apples=18%bags,bread=24%bags;
+        if(apples===0&&bread===0)return `分成 ${bags} 袋剛好分完！把 18 和 24 共有的因數列出來，再看看有沒有更大的袋數。`;
+        return `試分 ${bags} 袋，蘋果剩 ${apples} 顆，麵包剩 ${bread} 個。要讓兩種都剛好分完，袋數要同時整除 18 和 24。`;
+      }],
       ['車隊會合','兩輛車今天一起到站。甲車每 4 天到一次，乙車每 6 天到一次。最快再過幾天會一起到站？',12,'從 4 開始每次加 4，從 6 開始每次加 6，找兩邊第一次相同的正整數。']
     ],{
       title:'物資準備完成',
@@ -125,8 +131,9 @@
           input.focus();
           return;
         }
-        if(Number(value)!==answer){
-          status.textContent=hint+' 可以再試一次。';
+        const submitted=Number(value);
+        if(submitted!==answer){
+          status.textContent=(typeof hint==='function'?hint(submitted):hint)+' 可以再試一次。';
           return;
         }
         input.disabled=true;
