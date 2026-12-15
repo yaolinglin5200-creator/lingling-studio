@@ -51,3 +51,12 @@ body.embedded #overlay p { font-size: 16px; margin: 4px 0; }
   body.embedded #overlay p { margin: 0; font-size: 14px; line-height: 1.35; }
   body.embedded #overlay button, body.embedded #overlay a { min-height: 44px; padding-block: 5px; }
 }
+
+.screen-reader-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
