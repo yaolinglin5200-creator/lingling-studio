@@ -13,7 +13,7 @@
   map.append(make('h3','','地圖視角'),make('p','','調整縮放後按「回村莊」查看；「找到我」會直接回到小領主的位置。'),viewControls);
   $('center').addEventListener('click',()=>map.close());
   map.addEventListener('click',e=>{if(e.target.closest('.place-button'))map.close();});
-  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.14 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
+  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.15 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
   const shop=panel('rpg-shop','曜靈的小商店');const shopLayout=make('div','rpg-shop-layout'),portrait=make('aside','rpg-shop-portrait');portrait.innerHTML='<div class="sprite" style="--actor:2" aria-hidden="true"></div><h3>曜靈</h3><p>歡迎光臨！先照清單把物品放進籃子，再一起核對剩下的金幣。</p>';
   const card=document.querySelector('.shop-card:not(.supplies-card)');card.open=true;card.querySelector('summary').hidden=true;shopLayout.append(portrait,card);shop.append(shopLayout);
   const shopReturn=make('button','primary rpg-shop-return','採買先到這裡，回村莊 →');shopReturn.addEventListener('click',()=>shop.close());shop.append(shopReturn);
@@ -35,12 +35,47 @@
   repair.id='wall-launch';
   map.append(repair);
   const braces=[[45,65],[90,35],[25,40]];
+  function drawBrace(leftAngle,rightAngle){
+    const diagram=make('canvas','wall-brace');
+    diagram.width=640;
+    diagram.height=340;
+    diagram.setAttribute('aria-hidden','true');
+    const pen=diagram.getContext('2d');
+    if(!pen)return diagram;
+    const left=leftAngle*Math.PI/180;
+    const right=rightAngle*Math.PI/180;
+    const ratio=Math.sin(right)/Math.sin(left+right);
+    const height=ratio*Math.sin(left);
+    const base=Math.min(370,184/height);
+    const leftX=(640-base)/2;
+    const rightX=leftX+base;
+    const topX=leftX+base*ratio*Math.cos(left);
+    const topY=265-base*height;
+    pen.beginPath();
+    pen.moveTo(leftX,265);
+    pen.lineTo(rightX,265);
+    pen.lineTo(topX,topY);
+    pen.closePath();
+    pen.fillStyle='#dce9dc';
+    pen.fill();
+    pen.strokeStyle='#385a48';
+    pen.lineWidth=5;
+    pen.stroke();
+    pen.font='bold 40px system-ui';
+    pen.textAlign='center';
+    pen.fillStyle='#253e31';
+    pen.fillText(`${leftAngle}°`,leftX,319);
+    pen.fillText(`${rightAngle}°`,rightX,319);
+    pen.fillText('？',topX,topY-19);
+    return diagram;
+  }
   repair.addEventListener('click',()=>{
     const tasks=braces.map(([a,b],index)=>[
       ['東牆支架','城門支架','西牆支架'][index],
       `三角支架的兩個內角分別是 ${a}° 和 ${b}°。第三個內角是幾度？`,
       180-a-b,
-      `三個內角合起來是 180°。先算 ${a} ＋ ${b}，再用 180 減掉這個和。`
+      `三個內角合起來是 180°。先算 ${a} ＋ ${b}，再用 180 減掉這個和。`,
+      drawBrace(a,b)
     ]);
     startRoute(wall,tasks,{
       title:'支架圖紙完成',
@@ -108,7 +143,7 @@
         back.focus();
         return;
       }
-      const [name,question,answer,hint]=stops[index];
+      const [name,question,answer,hint,diagram]=stops[index];
       const title=make('h3','',`第 ${index+1} 站／${stops.length} · ${name}`);
       title.tabIndex=-1;
       const form=make('form','');
@@ -143,7 +178,9 @@
         check.onclick=()=>show(index+1);
         check.focus();
       };
-      stage.append(title,form);
+      stage.append(title);
+      if(diagram)stage.append(diagram);
+      stage.append(form);
       title.focus();
     }
     map.close();

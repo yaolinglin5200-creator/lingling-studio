@@ -49,3 +49,10 @@ body.immersive{background:#152d29}.immersive #game{height:100dvh;overflow:hidden
   .immersive .world-top {top:calc(100px + var(--hud-top-inset));right:max(8px,env(safe-area-inset-right))}
   .immersive .rpg-quest {top:calc(110px + var(--hud-top-inset))}
 }
+
+.wall-brace {
+  display: block;
+  width: min(100%, 320px);
+  height: auto;
+  margin: 0 auto .5rem;
+}
