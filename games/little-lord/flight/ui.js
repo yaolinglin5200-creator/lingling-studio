@@ -48,8 +48,15 @@
       pickupTime=s.seconds;pickupCount=collected;
       pickupStatus.textContent=`已收到第 ${s.parcels} 箱補給。`;
     }
-    if(s.route.id!==lastRoute){$('notice').textContent=`進入${s.route.label}，雲流會快一點。`;lastNotice=s.seconds;lastRoute=s.route.id;}
-    if(events.includes('bump')){$('notice').textContent='穿過雲團了，慢慢飛就好。';lastNotice=s.seconds;}
+    const changedRoute=s.route.id!==lastRoute;
+    const bumped=events.includes('bump');
+    if(changedRoute||bumped){
+      const routeMessage=changedRoute&&bumped?`進入${s.route.label}。`:changedRoute?`進入${s.route.label}，雲流會快一點。`:'';
+      const bumpMessage=bumped?'穿過雲團，補給箱沒有減少。':'';
+      $('notice').textContent=routeMessage+bumpMessage;
+      lastNotice=s.seconds;
+      lastRoute=s.route.id;
+    }
     if(s.seconds-lastNotice>2)$('notice').textContent='';draw();
     if(s.mode==='playing')frame=requestAnimationFrame(loop);else{clear();overlay();}
   }
