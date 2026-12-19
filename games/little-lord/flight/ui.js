@@ -5,6 +5,7 @@
   const run=LLFlight.create(),keyboard=new Set(),pointers=new Map();let last=0,frame=0,lastHud='',lastNotice=-10,lastRoute='foothills';
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const pickupStatus=$('pickup-status');
+  const directionButtons=document.querySelectorAll('[data-key]');
   let pickupTime=-Infinity;
   let pickupCount=0;
   const aliases={a:'ArrowLeft',A:'ArrowLeft',d:'ArrowRight',D:'ArrowRight',w:'ArrowUp',W:'ArrowUp',s:'ArrowDown',S:'ArrowDown'};
@@ -29,7 +30,8 @@
     const key=[s.mode,s.parcels,Math.ceil(s.remaining),s.route.id].join('|');if(key!==lastHud){$('hud').textContent=`補給箱 ${s.parcels} · 剩餘 ${Math.ceil(s.remaining)} 秒`;$('route-label').textContent=s.route.label;$('route-progress').value=Math.round(s.progress*100);$('route-percent').textContent=`${Math.round(s.progress*100)}%`;lastHud=key;}
   }
   function overlay(){const s=run.snapshot();$('overlay').hidden=s.mode==='playing';$('pause').disabled=s.mode==='ready'||s.mode==='finished';$('pause').textContent=s.mode==='paused'?'繼續':'暫停';
-    if(s.mode==='paused'){$('title').textContent='先休息，天空也會等你。';$('description').textContent='按繼續就能接著飛，時間與補給都保留。';$('start').textContent='繼續飛行';}
+    for(const button of directionButtons)button.disabled=s.mode!=='playing';
+    if(s.mode==='paused'){$('title').textContent='飛行已暫停';$('description').textContent=`已收 ${s.parcels} 箱 · 剩餘 ${Math.ceil(s.remaining)} 秒。繼續飛行會保留進度。`;$('start').textContent='繼續飛行';}
     if(s.mode==='finished'){$('title').textContent='平安抵達！';$('description').textContent=`帶回 ${s.parcels} 箱補給。途中碰到 ${s.bumps} 次雲團，貨物沒有被扣掉。`;$('start').textContent='再飛一趟';}
   }
   function pause(){run.pause();clear();if(frame){cancelAnimationFrame(frame);frame=0;}overlay();draw();}
@@ -62,7 +64,7 @@
   }
   function start(){const s=run.snapshot();if(s.mode==='paused')run.resume();else{if(s.mode==='finished')run.reset();run.start();}clear();pickupTime=-Infinity;pickupStatus.textContent='';last=0;lastNotice=-10;lastRoute=run.snapshot().route.id;$('notice').textContent='';overlay();draw();if(!frame)frame=requestAnimationFrame(loop);canvas.focus();}
   $('start').addEventListener('click',start);$('pause').addEventListener('click',()=>run.snapshot().mode==='paused'?start():pause());
-  document.querySelectorAll('[data-key]').forEach(b=>{
+  directionButtons.forEach(b=>{
     for(const type of ['contextmenu','selectstart'])b.addEventListener(type,e=>e.preventDefault());
     b.addEventListener('pointerdown',e=>{if(run.snapshot().mode!=='playing'||!e.isPrimary&&e.pointerType==='mouse')return;e.preventDefault();pointers.set(e.pointerId,b.dataset.key);b.setPointerCapture(e.pointerId);});
     b.addEventListener('pointermove',e=>{
@@ -74,5 +76,5 @@
   });
   document.addEventListener('keydown',e=>{const key=aliases[e.key]||e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)||run.snapshot().mode!=='playing'||e.target.closest('a,button,input,textarea'))return;e.preventDefault();keyboard.add(key);});
   document.addEventListener('keyup',e=>keyboard.delete(aliases[e.key]||e.key));
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});window.addEventListener('blur',pause);window.addEventListener('pagehide',pause);draw();
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});window.addEventListener('blur',pause);window.addEventListener('pagehide',pause);overlay();draw();
 })();
