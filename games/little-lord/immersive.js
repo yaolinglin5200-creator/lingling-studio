@@ -13,7 +13,7 @@
   map.append(make('h3','','地圖視角'),make('p','','調整縮放後按「回村莊」查看；「找到我」會直接回到小領主的位置。'),viewControls);
   $('center').addEventListener('click',()=>map.close());
   map.addEventListener('click',e=>{if(e.target.closest('.place-button'))map.close();});
-  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.18 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
+  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.19 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
   const shop=panel('rpg-shop','曜靈的小商店');const shopLayout=make('div','rpg-shop-layout'),portrait=make('aside','rpg-shop-portrait');portrait.innerHTML='<div class="sprite" style="--actor:2" aria-hidden="true"></div><h3>曜靈</h3><p>歡迎光臨！先照清單把物品放進籃子，再一起核對剩下的金幣。</p>';
   const card=document.querySelector('.shop-card:not(.supplies-card)');card.open=true;card.querySelector('summary').hidden=true;shopLayout.append(portrait,card);shop.append(shopLayout);
   const shopReturn=make('button','primary rpg-shop-return','採買先到這裡，回村莊 →');shopReturn.addEventListener('click',()=>shop.close());shop.append(shopReturn);
@@ -34,7 +34,14 @@
   repair.type='button';
   repair.id='wall-launch';
   map.append(repair);
-  const braces=[[45,65],[90,35],[25,40]];
+  const braces=[
+    [45,65,'東牆支架','工匠要核對東牆的三角支架。'],
+    [90,35,'城門支架','城門的支架有一個直角。'],
+    [25,40,'西牆支架','西牆需要一個較扁的三角支架。'],
+    [50,50,'瞭望台屋頂','瞭望台的屋頂兩側角度相同。'],
+    [40,50,'糧倉屋架','村民想確認糧倉三角屋架的頂角。'],
+    [35,45,'城牆旗架','工匠要核對旗架的三角形角度。']
+  ];
   function drawBrace(leftAngle,rightAngle){
     const diagram=make('canvas','wall-brace');
     diagram.width=640;
@@ -70,9 +77,9 @@
     return diagram;
   }
   repair.addEventListener('click',()=>{
-    const tasks=braces.map(([a,b],index)=>[
-      ['東牆支架','城門支架','西牆支架'][index],
-      `三角支架的兩個內角分別是 ${a}° 和 ${b}°。第三個內角是幾度？`,
+    const tasks=braces.map(([a,b,name,story])=>[
+      name,
+      `${story} 已知兩個內角是 ${a}° 和 ${b}°。第三個內角是幾度？`,
       180-a-b,
       `三個內角合起來是 180°。先算 ${a} ＋ ${b}，再用 180 減掉這個和。`,
       drawBrace(a,b),
@@ -80,7 +87,7 @@
     ]);
     startRoute(wall,tasks,{
       title:'支架圖紙完成',
-      detail:'三面城牆的支架角度都核對好了，可以把圖紙帶回村。',
+      detail:'六張三角形圖紙都核對好了，可以帶回村。',
       back:'帶圖紙回村',
       result:'查看工坊結果'
     });
