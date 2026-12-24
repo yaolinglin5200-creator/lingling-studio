@@ -13,7 +13,7 @@
   map.append(make('h3','','地圖視角'),make('p','','調整縮放後按「回村莊」查看；「找到我」會直接回到小領主的位置。'),viewControls);
   $('center').addEventListener('click',()=>map.close());
   map.addEventListener('click',e=>{if(e.target.closest('.place-button'))map.close();});
-  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.20 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
+  const menu=panel('rpg-settings','冒險選單');menu.append(document.querySelector('.journal-foot'));const note=make('p','','V0.9.21 公開試玩／開發中：點地標或角色前往，方向鍵／WASD或左下方向鈕沿道路移動。點右下「互動」會前往最近的地點。名字與部分進度只保存在目前瀏覽器。');menu.append(note);
   const shop=panel('rpg-shop','曜靈的小商店');const shopLayout=make('div','rpg-shop-layout'),portrait=make('aside','rpg-shop-portrait');portrait.innerHTML='<div class="sprite" style="--actor:2" aria-hidden="true"></div><h3>曜靈</h3><p>歡迎光臨！先照清單把物品放進籃子，再一起核對剩下的金幣。</p>';
   const card=document.querySelector('.shop-card:not(.supplies-card)');card.open=true;card.querySelector('summary').hidden=true;shopLayout.append(portrait,card);shop.append(shopLayout);
   const shopReturn=make('button','primary rpg-shop-return','採買先到這裡，回村莊 →');shopReturn.addEventListener('click',()=>shop.close());shop.append(shopReturn);
@@ -107,10 +107,13 @@
         if(apples===0&&bread===0)return `分成 ${bags} 袋剛好分完！把 18 和 24 共有的因數列出來，再看看有沒有更大的袋數。`;
         return `試分 ${bags} 袋，蘋果剩 ${apples} 顆，麵包剩 ${bread} 個。要讓兩種都剛好分完，袋數要同時整除 18 和 24。`;
       }],
-      ['車隊會合','兩輛車今天一起到站。甲車每 4 天到一次，乙車每 6 天到一次。最快再過幾天會一起到站？',12,'從 4 開始每次加 4，從 6 開始每次加 6，找兩邊第一次相同的正整數。']
+      ['車隊會合','兩輛車今天一起到站。甲車每 4 天到一次，乙車每 6 天到一次。最快再過幾天會一起到站？',12,'從 4 開始每次加 4，從 6 開始每次加 6，找兩邊第一次相同的正整數。'],
+      ['工坊繩索','工坊有 45 條繩索，每捆裝 9 條。全部裝完可以裝滿幾捆？',5,'想一想，9 乘以多少等於 45？',null,'45 ÷ 9 ＝ 5，每捆 9 條，可以裝成 5 捆。'],
+      ['巡守工具','有 20 把小鏟和 30 副手套，要全部分成相同的工具組。每組的小鏟數量都一樣，手套數量也都一樣，而且每組都有兩種物品。最多可以分成幾組？',10,'列出 20 和 30 的因數，找兩邊都有的最大數。',null,'20 和 30 的公因數有 1、2、5、10，最大是 10。每組 2 把小鏟和 3 副手套。'],
+      ['村口燈籠','村口兩串燈籠今天一起換新。甲串每 6 天換一次，乙串每 8 天換一次。最快再過幾天會同一天換新？',24,'從 6 開始每次加 6，從 8 開始每次加 8，找第一次相同的正整數。',null,'6 的倍數有 6、12、18、24…；8 的倍數有 8、16、24…。最小的公倍數是 24。']
     ],{
       title:'物資準備完成',
-      detail:'食物分好了，也知道哪天兩輛車會再一起到站。',
+      detail:'六站的食物、工具和日期都核對好了。',
       back:'帶物資清單回村',
       result:'查看分裝結果'
     });
