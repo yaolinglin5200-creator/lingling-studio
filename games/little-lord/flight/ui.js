@@ -52,7 +52,12 @@
   function overlay(){const s=run.snapshot();$('overlay').hidden=s.mode==='playing';$('pause').disabled=s.mode==='ready'||s.mode==='finished';$('pause').textContent=s.mode==='paused'?'繼續':'暫停';
     for(const button of directionButtons)button.disabled=s.mode!=='playing';
     if(s.mode==='paused'){$('title').textContent='飛行已暫停';$('description').textContent=`已收 ${s.parcels} 箱 · 剩餘 ${Math.ceil(s.remaining)} 秒。繼續飛行會保留進度。`;$('start').textContent='繼續飛行';}
-    if(s.mode==='finished'){$('title').textContent='平安抵達！';$('description').textContent=`帶回 ${s.parcels} 箱補給。途中碰到 ${s.bumps} 次雲團，貨物沒有被扣掉。`;$('start').textContent='再飛一趟';}
+    if(s.mode==='finished'){
+      $('title').textContent='平安抵達！';
+      const {foothills,forest,summit}=s.parcelsByRoute;
+      $('description').textContent=`共帶回 ${s.parcels} 箱。山腳田野 ${foothills} 箱、松林山腰 ${forest} 箱、雲頂哨站 ${summit} 箱。碰雲 ${s.bumps} 次，補給全數保留。`;
+      $('start').textContent='再飛一趟';
+    }
   }
   function pause(){run.pause();clear();if(frame){cancelAnimationFrame(frame);frame=0;}overlay();draw();}
   const embedded=window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1';
